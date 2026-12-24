@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+   <name>Toner Monitor for Zabbix</name>
+   <key>tonermonitor</key>
+   <state>stable</state>
+   <logo>https://raw.githubusercontent.com/diego39l/tonermonitor/main/logo.png</logo>
+   <description>
+      <short>
+         <en>Printer toner levels, page counters and low-supply alerts from Zabbix.</en>
+         <pt_BR>Níveis de toner, contadores e alertas de suprimento baixo vindos do Zabbix.</pt_BR>
+      </short>
+      <long>
+         <en>**All data is collected by Zabbix.** The plugin reads it through the Zabbix API and shows it in GLPI. It does not query the printers itself, so a working Zabbix server is required.
+
+- Pop-up with open toner alerts, once per login, for technicians
+- Toner, ink and drum levels written to each printer every 5 minutes
+- Page counters, with detailed counters for Ricoh devices
+- Four dashboard cards
+- Monthly meter reading e-mailed to your supplier, with a CSV file
+
+Requires Zabbix 7.0 monitoring the printers over SNMP and a read-only API token. The interface is in Brazilian Portuguese.</en>
+         <pt_BR>**Todas as informações são coletadas pelo Zabbix.** O plugin busca os dados pela API do Zabbix e mostra no GLPI. Ele não consulta as impressoras, então é obrigatório ter um Zabbix funcionando.
+
+- Pop-up com os alertas de toner abertos, uma vez por login, para os técnicos
+- Nível de toner, tinta e cilindro gravado em cada impressora a cada 5 minutos
+- Contadores de páginas, com detalhe para impressoras Ricoh
+- Quatro cartões de dashboard
+- Leitura mensal dos contadores enviada por e-mail ao fornecedor, com planilha CSV
+
+Precisa do Zabbix 7.0 lendo as impressoras por SNMP e de um token de API somente leitura.</pt_BR>
+      </long>
+   </description>
+   <homepage>https://github.com/diego39l/tonermonitor</homepage>
+   <download>https://github.com/diego39l/tonermonitor/releases</download>
+   <issues>https://github.com/diego39l/tonermonitor/issues</issues>
+   <readme>https://raw.githubusercontent.com/diego39l/tonermonitor/main/README.md</readme>
+   <changelog>https://raw.githubusercontent.com/diego39l/tonermonitor/main/CHANGELOG.md</changelog>
+   <authors>
+      <author>Diego Barros</author>
+   </authors>
+   <versions>
+      <version>
+         <num>1.3.0</num>
+         <compatibility>~12.0.0</compatibility>
+         <download_url>https://github.com/diego39l/tonermonitor/releases/download/1.3.0/tonermonitor-1.3.0.tar.gz</download_url>
+      </version>
+   </versions>
+   <langs>
+      <lang>pt_BR</lang>
+   </langs>
+   <license>GPL v3+</license>
+   <tags>
+      <en><tag>printer</tag><tag>toner</tag><tag>zabbix</tag><tag>dashboard</tag></en>
+      <pt_BR><tag>impressora</tag><tag>toner</tag><tag>zabbix</tag><tag>dashboard</tag></pt_BR>
+   </tags>
+</root>
