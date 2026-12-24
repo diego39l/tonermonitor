@@ -35,7 +35,7 @@
             '<i class="ti ti-printer" style="font-size:22px"></i>' +
             '<strong id="tonermonitor-title" style="font-size:16px">Toner acabando: ' + list.length + (list.length === 1 ? ' alerta' : ' alertas') + '</strong></div>' +
             '<div style="padding:14px 18px;max-height:55vh;overflow:auto">' +
-            '<p style="margin:0 0 10px">Estas impressoras precisam de troca de suprimento. O chamado já foi aberto no Freshdesk pelo e-mail do suporte.</p>' +
+            '<p style="margin:0 0 10px">Estas impressoras precisam de troca de suprimento.</p>' +
             '<table class="table table-sm" style="margin:0"><thead><tr><th>Gravidade</th><th>Alerta</th><th>Desde</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
             '<div style="padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid rgba(0,0,0,.08)">' +
             '<button type="button" class="btn btn-primary" id="tonermonitor-ok">Ciente</button></div></div>';
