@@ -1,0 +1,221 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: b4d6801b06154372a1fd482b17e8acdf
+      name: Templates/Printers
+  templates:
+    - uuid: fecc26594f6f4f7dbb0fad5801945726
+      template: 'Impressoras Ricoh Contadores SNMP'
+      name: 'Impressoras Ricoh - Contadores por SNMP'
+      description: |
+        Contadores de páginas das Ricoh (MIB privada 367): total, preto e branco, colorido, cópias e impressões.
+        Usado no relatório mensal de contadores para o fornecedor. Autor: Diego Barros
+      groups:
+        - name: Templates/Printers
+      items:
+        - uuid: 296429423d534f859e231a1a4e72bd6e
+          name: 'Contadores Ricoh: leitura SNMP (walk)'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.4.1.367.3.2.1.2.19.5.1.2,1.3.6.1.4.1.367.3.2.1.2.19.5.1.9]'
+          key: ricoh.counters.walk
+          delay: 1h
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          tags:
+            - tag: component
+              value: raw
+        - uuid: c373328cee9f45fc924c4656a0335932
+          name: 'Contador: Total geral'
+          type: DEPENDENT
+          key: 'ricoh.counter[10]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 10 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '10';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: total
+        - uuid: 55bd61f14d2c45f79a31bbca234ac285
+          name: 'Contador: Total preto e branco'
+          type: DEPENDENT
+          key: 'ricoh.counter[609]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 609 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '609';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: pb
+        - uuid: 4d91549bb8a14d68948f3dbb3b223bd9
+          name: 'Contador: Total colorido'
+          type: DEPENDENT
+          key: 'ricoh.counter[608]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 608 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '608';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: cor
+        - uuid: 71a44f5addf343e2b68a4878162b5968
+          name: 'Contador: Cópias preto e branco'
+          type: DEPENDENT
+          key: 'ricoh.counter[201]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 201 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '201';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: copia_pb
+        - uuid: 36f65303507842788b31a898630a650f
+          name: 'Contador: Cópias coloridas'
+          type: DEPENDENT
+          key: 'ricoh.counter[203]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 203 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '203';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: copia_cor
+        - uuid: d5f98d603a72438ab3b2e417b74f14a0
+          name: 'Contador: Impressões preto e branco'
+          type: DEPENDENT
+          key: 'ricoh.counter[401]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 401 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '401';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: impr_pb
+        - uuid: 1d0f873bb09e40b1a14de7a70ad24eb3
+          name: 'Contador: Impressões coloridas'
+          type: DEPENDENT
+          key: 'ricoh.counter[403]'
+          delay: '0'
+          history: 400d
+          units: páginas
+          description: 'Contador Ricoh código 403 (tabela 1.3.6.1.4.1.367.3.2.1.2.19.5.1).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                      var code = '403';
+                      var idx = null, m, re = /19\.5\.1\.2\.(\d+) = \w+: (\d+)/g;
+                      while ((m = re.exec(value)) !== null) { if (m[2] === code) { idx = m[1]; break; } }
+                      if (idx === null) throw 'Contador ' + code + ' não existe nesta impressora';
+                      var v = value.match(new RegExp('19\\.5\\.1\\.9\\.' + idx + ' = \\w+: (-?\\d+)'));
+                      if (!v || parseInt(v[1], 10) < 0) throw 'Contador ' + code + ' sem valor';
+                      return v[1];
+              error_handler: DISCARD_VALUE
+          master_item:
+            key: ricoh.counters.walk
+          tags:
+            - tag: component
+              value: contador
+            - tag: contador
+              value: impr_cor
+      tags:
+        - tag: target
+          value: printer
+        - tag: vendor
+          value: ricoh

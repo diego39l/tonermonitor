@@ -1,0 +1,203 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: b4d6801b06154372a1fd482b17e8acdf
+      name: Templates/Printers
+  templates:
+    - uuid: d3eb74e83b4343d99f48eb71a2ec9401
+      template: 'Impressoras Toner SNMP'
+      name: 'Impressoras - Toner por SNMP'
+      description: |
+        Nível de toner, tinta, cilindro e caixa de resíduo pela Printer-MIB (RFC 3805).
+        Calcula o % pelo nível e pela capacidade máxima e trata os códigos -2 (desconhecido)
+        e -3 (tem tinta, sem medição). Aviso em {$TONER.WARN}% e crítico em {$TONER.CRIT}%.
+        Autor: Diego Barros
+      groups:
+        - name: Templates/Printers
+      items:
+        - uuid: 97d7e932dfa540ae8eb353c476163818
+          name: 'Modelo da impressora'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.25.3.2.1.3.1]'
+          key: printer.model
+          delay: 1h
+          history: 7d
+          value_type: CHAR
+          trends: '0'
+          inventory_link: MODEL
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: db15ff8034c742a2b56558f3c6a94332
+          name: 'Contador de páginas'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.43.10.2.1.4.1.1]'
+          key: printer.pagecount
+          delay: 1h
+          units: páginas
+          tags:
+            - tag: component
+              value: pages
+        - uuid: 620b68a35f564290aaf48715111fa49c
+          name: 'Número de série'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.43.5.1.1.17.1]'
+          key: printer.serial
+          delay: 1h
+          history: 7d
+          value_type: CHAR
+          trends: '0'
+          inventory_link: SERIALNO_A
+          tags:
+            - tag: component
+              value: inventory
+        - uuid: 7d191912dcf1491688e75e4a0f2988b1
+          name: 'Suprimentos: leitura SNMP (walk)'
+          type: SNMP_AGENT
+          snmp_oid: 'walk[1.3.6.1.2.1.43.11.1.1.5.1,1.3.6.1.2.1.43.11.1.1.6.1,1.3.6.1.2.1.43.11.1.1.8.1,1.3.6.1.2.1.43.11.1.1.9.1]'
+          key: printer.supplies.walk
+          delay: '{$TONER.INTERVAL}'
+          history: '0'
+          value_type: TEXT
+          trends: '0'
+          description: 'Item mestre: tabela prtMarkerSupplies (tipo, descrição, capacidade e nível).'
+          tags:
+            - tag: component
+              value: raw
+          triggers:
+            - uuid: fa1852a9073e4f5ab7e69356926da7ef
+              expression: 'nodata(/Impressoras Toner SNMP/printer.supplies.walk,{$TONER.NODATA})=1'
+              name: 'Impressora {HOST.NAME} sem resposta SNMP há {$TONER.NODATA}'
+              priority: AVERAGE
+              description: 'Impressora desligada, fora da rede, SNMP desativado ou community errada.'
+              tags:
+                - tag: scope
+                  value: availability
+      discovery_rules:
+        - uuid: 1431967e07d64666ae6c63372473e610
+          name: 'Descoberta de suprimentos'
+          type: DEPENDENT
+          key: printer.supplies.discovery
+          delay: '0'
+          filter:
+            conditions:
+              - macro: '{#TYPE}'
+                value: '{$TONER.TYPES.MATCHES}'
+                formulaid: A
+          description: 'Descobre cada suprimento (toner, tinta, cilindro, resíduo) da tabela prtMarkerSupplies.'
+          item_prototypes:
+            - uuid: fbdf189831784e3c86174b9cc2fefc51
+              name: '{#DESC}: restante'
+              type: DEPENDENT
+              key: 'printer.supply.pct[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              units: '%'
+              description: '% restante. -3 = tem tinta sem medição; -2 = desconhecido.'
+              valuemap:
+                name: 'Nível de suprimento'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      // % restante de um suprimento (Printer-MIB, RFC 3805), a partir do walk[].
+                      // -3 = tem tinta, mas a impressora não informa o %; -2 = leitura desconhecida.
+                      var idx = '{#SNMPINDEX}';
+                      function col(n) {
+                          var re = new RegExp('(?:^|\\n)\\.?1\\.3\\.6\\.1\\.2\\.1\\.43\\.11\\.1\\.1\\.' + n + '\\.1\\.' + idx + ' = [\\w-]+: (-?\\d+)');
+                          var m = value.match(re);
+                          return m ? parseInt(m[1], 10) : null;
+                      }
+                      var level = col(9);  // prtMarkerSuppliesLevel
+                      var max = col(8);    // prtMarkerSuppliesMaxCapacity
+                      if (level === null) return -2;
+                      if (level === -3) return -3;
+                      if (level < 0) return -2;
+                      if (max !== null && max > 0) {
+                          var pct = Math.round(level * 1000 / max) / 10;
+                          return pct > 100 ? 100 : pct;
+                      }
+                      // Capacidade não informada (-1/-2): várias impressoras já entregam o nível em %
+                      if (level <= 100) return level;
+                      return -2;
+              master_item:
+                key: printer.supplies.walk
+              tags:
+                - tag: component
+                  value: toner
+                - tag: supply
+                  value: '{#DESC}'
+              trigger_prototypes:
+                - uuid: ba42183f34594afaab6d97cc703835a3
+                  expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>=0 and last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])<={$TONER.WARN}'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>{$TONER.WARN}+5 or last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])=-3'
+                  name: 'Toner acabando: {#DESC} em {ITEM.LASTVALUE1} na {HOST.NAME}'
+                  event_name: 'Toner acabando: {#DESC} em {ITEM.LASTVALUE1} na {HOST.NAME}'
+                  priority: WARNING
+                  description: 'Separar um {#DESC} para a impressora {HOST.NAME} ({HOST.IP}).'
+                  manual_close: 'YES'
+                  dependencies:
+                    - name: 'Trocar agora: {#DESC} em {ITEM.LASTVALUE1} na {HOST.NAME}'
+                      expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>=0 and last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])<={$TONER.CRIT}'
+                      recovery_expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>{$TONER.CRIT}+5 or last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])=-3'
+                  tags:
+                    - tag: acao
+                      value: comprar
+                    - tag: scope
+                      value: toner
+                - uuid: c5b5b9dc5b7748e38663b55a454e5625
+                  expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>=0 and last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])<={$TONER.CRIT}'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])>{$TONER.CRIT}+5 or last(/Impressoras Toner SNMP/printer.supply.pct[{#SNMPINDEX}])=-3'
+                  name: 'Trocar agora: {#DESC} em {ITEM.LASTVALUE1} na {HOST.NAME}'
+                  event_name: 'Trocar agora: {#DESC} em {ITEM.LASTVALUE1} na {HOST.NAME}'
+                  priority: HIGH
+                  description: 'Suprimento quase no fim. Trocar o {#DESC} da impressora {HOST.NAME} ({HOST.IP}).'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: acao
+                      value: troca
+                    - tag: scope
+                      value: toner
+          master_item:
+            key: printer.supplies.walk
+          preprocessing:
+            - type: SNMP_WALK_TO_JSON
+              parameters:
+                - '{#TYPE}'
+                - 1.3.6.1.2.1.43.11.1.1.5.1
+                - '0'
+                - '{#DESC}'
+                - 1.3.6.1.2.1.43.11.1.1.6.1
+                - '1'
+      tags:
+        - tag: class
+          value: hardware
+        - tag: target
+          value: printer
+      macros:
+        - macro: '{$TONER.CRIT}'
+          value: '5'
+          description: '% para "Trocar agora".'
+        - macro: '{$TONER.INTERVAL}'
+          value: 5m
+          description: 'Intervalo de leitura das impressoras.'
+        - macro: '{$TONER.NODATA}'
+          value: 30m
+          description: 'Tempo sem resposta para alertar impressora fora do ar.'
+        - macro: '{$TONER.TYPES.MATCHES}'
+          value: '^(3|4|5|6|8|9|21)$'
+          description: 'Tipos da Printer-MIB: 3 toner, 4 resíduo de toner, 5 tinta, 6 cartucho de tinta, 8 resíduo de tinta, 9 cilindro, 21 cartucho de toner.'
+        - macro: '{$TONER.WARN}'
+          value: '15'
+          description: '% para "Toner acabando".'
+      valuemaps:
+        - uuid: 94bad6112db84f8cb59b142ccf670382
+          name: 'Nível de suprimento'
+          mappings:
+            - value: '-3'
+              newvalue: 'Tem tinta (impressora não informa %)'
+            - value: '-2'
+              newvalue: Desconhecido
