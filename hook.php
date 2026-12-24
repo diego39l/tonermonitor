@@ -5,6 +5,8 @@
 
 function plugin_tonermonitor_install()
 {
+    global $DB;
+
     $current = Config::getConfigurationValues('plugin:tonermonitor');
     $legacy  = Config::getConfigurationValues('plugin:rzktoner');
     if (!$current && $legacy) {
@@ -27,6 +29,19 @@ function plugin_tonermonitor_install()
         'manual_map'       => '',
     ];
     Config::setConfigurationValues('plugin:tonermonitor', array_merge($defaults, $current));
+
+    // Até a 1.3.0 os totais de impressões e cópias ficavam em zero: recalcula a partir das parcelas.
+    if ($DB->tableExists('glpi_printerlogs')) {
+        foreach (['prints', 'copies'] as $kind) {
+            foreach ($DB->request([
+                'SELECT' => ['id', 'bw_' . $kind, 'color_' . $kind],
+                'FROM'   => 'glpi_printerlogs',
+                'WHERE'  => [$kind => 0, 'OR' => [['bw_' . $kind => ['>', 0]], ['color_' . $kind => ['>', 0]]]],
+            ]) as $log) {
+                $DB->update('glpi_printerlogs', [$kind => $log['bw_' . $kind] + $log['color_' . $kind]], ['id' => $log['id']]);
+            }
+        }
+    }
 
     // Ação automática: copia os níveis do Zabbix para os cartuchos a cada 5 minutos
     CronTask::register(

@@ -7,7 +7,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_TONERMONITOR_VERSION', '1.3.0');
+define('PLUGIN_TONERMONITOR_VERSION', '1.3.1');
 define('PLUGIN_TONERMONITOR_MIN_GLPI', '11.0.0');
 define('PLUGIN_TONERMONITOR_MAX_GLPI', '12.99.99');
 

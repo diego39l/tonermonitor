@@ -14,7 +14,7 @@
 
 - Pop-up with open toner alerts, once per login, for technicians
 - Toner, ink and drum levels written to each printer every 5 minutes
-- Page counters, with detailed counters for Ricoh devices
+- Page counters with yearly chart: total, black and white, colour, prints and copies (detailed counters on Ricoh devices, total on other brands)
 - Four dashboard cards
 - Monthly meter reading e-mailed to your supplier, with a CSV file
 
@@ -23,7 +23,7 @@ Requires Zabbix 7.0 monitoring the printers over SNMP and a read-only API token.
 
 - Pop-up com os alertas de toner abertos, uma vez por login, para os técnicos
 - Nível de toner, tinta e cilindro gravado em cada impressora a cada 5 minutos
-- Contadores de páginas, com detalhe para impressoras Ricoh
+- Contadores de páginas com gráfico anual: total, preto e branco, colorido, impressões e cópias (detalhe nas Ricoh, total nas outras marcas)
 - Quatro cartões de dashboard
 - Leitura mensal dos contadores enviada por e-mail ao fornecedor, com planilha CSV
 
@@ -40,9 +40,9 @@ Precisa do Zabbix 7.0 lendo as impressoras por SNMP e de um token de API somente
    </authors>
    <versions>
       <version>
-         <num>1.3.0</num>
+         <num>1.3.1</num>
          <compatibility>~12.0.0</compatibility>
-         <download_url>https://github.com/diego39l/tonermonitor/releases/download/1.3.0/tonermonitor-1.3.0.tar.gz</download_url>
+         <download_url>https://github.com/diego39l/tonermonitor/releases/download/1.3.1/tonermonitor-1.3.1.tar.gz</download_url>
       </version>
    </versions>
    <langs>
@@ -53,4 +53,10 @@ Precisa do Zabbix 7.0 lendo as impressoras por SNMP e de um token de API somente
       <en><tag>printer</tag><tag>toner</tag><tag>zabbix</tag><tag>dashboard</tag></en>
       <pt_BR><tag>impressora</tag><tag>toner</tag><tag>zabbix</tag><tag>dashboard</tag></pt_BR>
    </tags>
+   <screenshots>
+      <screenshot>https://raw.githubusercontent.com/diego39l/tonermonitor/main/docs/img/contadores.png</screenshot>
+      <screenshot>https://raw.githubusercontent.com/diego39l/tonermonitor/main/docs/img/niveis.png</screenshot>
+      <screenshot>https://raw.githubusercontent.com/diego39l/tonermonitor/main/docs/img/relatorio.png</screenshot>
+      <screenshot>https://raw.githubusercontent.com/diego39l/tonermonitor/main/docs/img/popup.png</screenshot>
+   </screenshots>
 </root>

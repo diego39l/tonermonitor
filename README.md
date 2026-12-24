@@ -22,6 +22,46 @@ O plugin não se comunica com as impressoras. Sem um Zabbix configurado e funcio
 - **Dashboard:** quatro cartões no grupo *Impressoras*: toner baixo, níveis, suprimentos abaixo do limite e contador de páginas.
 - **Relatório mensal ao fornecedor:** envia por e-mail a leitura dos contadores, com planilha CSV anexa, no dia escolhido.
 
+## Telas
+
+> Todas as telas e números deste manual são **fictícios**, criados só para demonstração.
+
+**Aviso ao entrar no GLPI**
+
+![Pop-up com um alerta de toner acabando](docs/img/popup.png)
+
+**Níveis na impressora** (aba *Cartuchos*)
+
+![Níveis de toner preto, ciano, magenta e amarelo](docs/img/niveis.png)
+
+## Contadores de páginas
+
+O plugin grava uma leitura por dia em cada impressora, na aba **Contadores de página**. O GLPI monta o gráfico e permite exportar os dados.
+
+![Gráfico de contadores de páginas ao longo de um ano](docs/img/contadores.png)
+
+| Contador no GLPI | Chave no Zabbix | Exemplo |
+|---|---|---:|
+| Páginas totais | `ricoh.counter[10]` ou `printer.pagecount` | 48.210 |
+| Páginas preto e branco | `ricoh.counter[609]` | 31.650 |
+| Páginas coloridas | `ricoh.counter[608]` | 16.560 |
+| Impressões preto e branco | `ricoh.counter[401]` | 27.530 |
+| Impressões coloridas | `ricoh.counter[403]` | 15.180 |
+| Impressões | soma das duas anteriores | 42.710 |
+| Cópias preto e branco | `ricoh.counter[201]` | 4.120 |
+| Cópias coloridas | `ricoh.counter[203]` | 1.380 |
+| Cópias | soma das duas anteriores | 5.500 |
+
+- **Outras marcas:** só o total de páginas, que vem de `printer.pagecount`.
+- **Digitalizações e fax:** não são coletados pelo plugin.
+- **Os valores são acumulados** desde o início do uso da impressora. Para saber o consumo do mês, subtraia a leitura do mês anterior.
+
+### Relatório para o fornecedor
+
+Escolha os contadores e o dia do envio, e use **Salvar e pré-visualizar** para ver o e-mail antes de enviar.
+
+![Configuração e prévia do relatório mensal de contadores](docs/img/relatorio.png)
+
 ## Requisitos
 
 | Item | Versão |
@@ -43,7 +83,7 @@ Passo a passo completo em **[docs/ZABBIX.md](docs/ZABBIX.md)**. Em resumo:
 
 ```bash
 cd /var/www/glpi/plugins
-tar xzf /caminho/tonermonitor-1.3.0.tar.gz
+tar xzf /caminho/tonermonitor-1.3.1.tar.gz
 chown -R www-data:www-data tonermonitor
 cd /var/www/glpi
 sudo -u www-data php bin/console plugin:install --username=glpi tonermonitor

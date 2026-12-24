@@ -482,6 +482,15 @@ function plugin_tonermonitor_store_counters(array $rows): int
         if (!$fields) {
             continue;
         }
+        // O GLPI também guarda o total de impressões e de cópias, que a impressora não informa pronto.
+        foreach (['prints', 'copies'] as $kind) {
+            if (
+                (isset($fields['bw_' . $kind]) || isset($fields['color_' . $kind]))
+                && $DB->fieldExists('glpi_printerlogs', $kind)
+            ) {
+                $fields[$kind] = ($fields['bw_' . $kind] ?? 0) + ($fields['color_' . $kind] ?? 0);
+            }
+        }
         $where = $byItem
             ? ['itemtype' => 'Printer', 'items_id' => $row['printers_id'], 'date' => $today]
             : ['printers_id' => $row['printers_id'], 'date' => $today];
